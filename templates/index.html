@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Ganesh Festival Rangoli Creator 🪔</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+	<div class="container">
+		<header>
+			<h1>Welcome to Ganesh Festival Rangoli Creator 🪔</h1>
+			<p>Invoke Bappa's blessings and generate a fresh rangoli design!</p>
+		</header>
+
+		<section class="controls">
+			<div class="control-group">
+				<label for="color">Optional color hint:</label>
+				<select id="color">
+					<option value="">Auto</option>
+					<option>red</option>
+					<option>yellow</option>
+					<option>blue</option>
+					<option>green</option>
+				</select>
+			</div>
+			
+			<div class="control-group">
+				<label for="layout">Rangoli Layout:</label>
+				<select id="layout">
+					<option value="single">Single Pattern</option>
+					<option value="square">Traditional Square Rangoli</option>
+				</select>
+			</div>
+			
+			<button id="generate">Generate Rangoli Design</button>
+		</section>
+
+		<section class="output">
+			<div class="canvas">
+				<img id="result" alt="Generated Rangoli will appear here" />
+			</div>
+			<div class="actions">
+				<a id="download" href="#" download="rangoli.png">Download</a>
+			</div>
+		</section>
+	</div>
+
+	<script>
+	const btn = document.getElementById('generate');
+	const img = document.getElementById('result');
+	const dl = document.getElementById('download');
+	const color = document.getElementById('color');
+	const layout = document.getElementById('layout');
+
+	btn.addEventListener('click', async () => {
+		btn.disabled = true;
+		btn.textContent = 'Generating…';
+		img.src = '';
+		try {
+			const res = await fetch('/generate', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ 
+					color: color.value,
+					layout: layout.value
+				})
+			});
+			const data = await res.json();
+			img.src = data.image;
+			dl.href = data.image;
+		} catch (e) {
+			alert('Failed to generate.');
+		} finally {
+			btn.disabled = false;
+			btn.textContent = 'Generate Rangoli Design';
+		}
+	});
+	</script>
+</body>
+</html>
